@@ -1,0 +1,155 @@
+"use client";
+
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { ExternalLink, Hash, Clock } from "lucide-react";
+import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
+import { ScoreBadge } from "./score-badge";
+
+interface ArticleDetailSheetProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  article: {
+    id: string;
+    title: string;
+    summary?: string | null;
+    url: string;
+    publishedAt: Date;
+    source: { name: string };
+    signals?: {
+      totalScore: number;
+      contentQuality: number;
+      sourceCredibility: number;
+      freshness: number;
+      aiAnalysis?: string | null;
+      keyPoints?: string | null;
+    } | null;
+  };
+}
+
+export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDetailSheetProps) {
+  const points = article.signals?.keyPoints 
+    ? JSON.parse(article.signals.keyPoints) 
+    : [];
+
+  return (
+    <Sheet open={isOpen} onOpenChange={onOpenChange}>
+      <SheetContent className="w-full sm:max-w-xl overflow-y-auto border-l border-border/40 bg-background/95 backdrop-blur-xl p-0">
+        <div className="flex flex-col h-full">
+          {/* Header 区域 */}
+          <div className="px-8 pt-12 pb-6 space-y-6">
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              <Badge variant="secondary" className="font-normal bg-zinc-100 text-zinc-600 hover:bg-zinc-200">
+                {article.source.name}
+              </Badge>
+              <span className="flex items-center gap-1">
+                <Clock className="h-3 w-3" />
+                {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: zhCN })}
+              </span>
+            </div>
+            
+            <h2 className="text-2xl font-bold tracking-tight leading-tight text-foreground">
+              {article.title}
+            </h2>
+
+            {/* 总分展示 */}
+            {article.signals && (
+              <div className="flex items-center gap-4">
+                <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-900 text-2xl font-mono font-bold text-white shadow-sm">
+                  {article.signals.totalScore}
+                </div>
+                <div className="space-y-1 text-sm text-muted-foreground">
+                  <p>AI 综合评分</p>
+                  <p className="text-xs opacity-70">基于质量、可信度、时效性</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="h-px bg-border/40 mx-8" />
+
+          {/* 内容区域 */}
+          <div className="flex-1 px-8 py-8 space-y-10">
+            {article.signals && (
+              <>
+                {/* 维度分数 */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                    维度评分
+                  </h3>
+                  <div className="grid gap-4">
+                    <ScoreRow label="内容深度" score={article.signals.contentQuality} />
+                    <ScoreRow label="信源可信" score={article.signals.sourceCredibility} />
+                    <ScoreRow label="时效热度" score={article.signals.freshness} />
+                  </div>
+                </div>
+
+                {/* AI 核心摘要 */}
+                <div className="space-y-4">
+                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                    核心摘要
+                  </h3>
+                  <div className="rounded-xl bg-zinc-50/50 p-6 border border-border/40">
+                    <p className="text-base leading-relaxed text-zinc-700">
+                      {article.signals.aiAnalysis || "暂无摘要分析..."}
+                    </p>
+                  </div>
+                </div>
+
+                {/* 核心亮点 */}
+                {points.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                      核心亮点
+                    </h3>
+                    <ul className="space-y-3">
+                      {points.map((point: string, i: number) => (
+                        <li key={i} className="flex items-start gap-3">
+                          <span className="mt-1.5 flex h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-400" />
+                          <span className="text-base text-zinc-700">{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </>
+            )}
+          </div>
+
+          {/* 底部按钮 */}
+          <div className="sticky bottom-0 border-t border-border/40 bg-background/80 p-8 backdrop-blur-xl">
+            <Button 
+              className="w-full h-12 text-base font-medium shadow-none hover:bg-zinc-800" 
+              onClick={() => window.open(article.url, '_blank')}
+            >
+              阅读英文原文
+              <ExternalLink className="ml-2 h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function ScoreRow({ label, score }: { label: string; score: number }) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex justify-between text-sm">
+        <span className="text-zinc-600">{label}</span>
+        <span className="font-mono font-medium">{score}</span>
+      </div>
+      <Progress value={score} className="h-1.5 bg-zinc-100" />
+    </div>
+  );
+}
