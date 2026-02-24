@@ -3,6 +3,7 @@ import { ArticleCard } from "@/components/article-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
 import { FetchButton } from "@/components/fetch-button";
+import { Sparkles } from "lucide-react";
 
 // 强制动态渲染，保证获取最新数据，击穿缓存
 export const dynamic = 'force-dynamic';
@@ -12,25 +13,16 @@ async function getArticles(sourceType?: string) {
 
   // 构建过滤条件
   if (sourceType && sourceType !== 'ALL') {
-    if (sourceType === 'DEV_TO') {
+    if (sourceType === 'MY_FAVORITES') {
       where = {
-        source: {
-          type: { in: ['DEV_TO', 'LOBSTERS'] }
-        }
+        favorites: { some: {} }
       };
-    } else if (sourceType === 'MY_FAVORITES') {
-      // 收藏夹过滤逻辑
-      where = {
-        favorites: {
-          some: {} // 只要有收藏记录就算 (目前是单用户，所以这就够了)
-        }
-      };
+    } else if (sourceType === 'T0_AI_PRODUCT') {
+      // 极客与 AI: 包含原 T0 (AI_PRODUCT) 和 MVP 老源 (HACKER_NEWS, GITHUB, DEV_TO, LOBSTERS)
+      // 但现在我们已经把所有源都统一标记为了 T0_AI_PRODUCT，所以直接查即可
+      where = { source: { type: 'T0_AI_PRODUCT' } };
     } else {
-      where = {
-        source: {
-          type: sourceType
-        }
-      };
+      where = { source: { type: sourceType } };
     }
   }
   
@@ -39,7 +31,7 @@ async function getArticles(sourceType?: string) {
     include: {
       source: true,
       signals: true,
-      favorites: true, // 包含收藏状态，供前端判断
+      favorites: true,
     },
     orderBy: {
       signals: {
@@ -50,11 +42,13 @@ async function getArticles(sourceType?: string) {
   });
 }
 
+// Phase 2 全新分类体系
 const TAB_LABELS: Record<string, string> = {
-  ALL: '全部',
-  HACKER_NEWS: '极客新闻',
-  GITHUB: '开源趋势',
-  DEV_TO: '开发者社区',
+  ALL: '全部情报',
+  T0_AI_PRODUCT: '🤖 极客与 AI',
+  T1_MONEY_BIZ: '💰 搞钱与商业',
+  T2_PSYCHOLOGY: '🧠 深度心理学',
+  T3_CREATIVE: '🎨 视觉神作 (92+)',
   MY_FAVORITES: '我的收藏',
 };
 
@@ -66,7 +60,6 @@ export default async function HomePage({
 }: {
   searchParams: SearchParams;
 }) {
-  // 必须 await searchParams 才能获取参数
   const params = await searchParams;
   const currentSource = (params.source as string) || 'ALL';
   
@@ -80,57 +73,72 @@ export default async function HomePage({
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="mx-auto max-w-4xl px-6 py-20 md:px-8">
+      <div className="mx-auto max-w-5xl px-6 py-20 md:px-8">
         {/* 极简 Header */}
-        <div className="mb-16 flex items-start justify-between">
+        <div className="mb-16 flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="space-y-4">
-            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
-              Signal-X
+            <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-mono">
+              Signal-X <span className="text-amber-500">.</span> Phase 2
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground leading-relaxed">
-              AI 驱动的极客资讯聚合器，专为独立开发者打造。
-              <span className="block mt-1 text-sm font-mono text-zinc-400">
-                拒绝噪音，只看信号。
+              AI 驱动的跨界情报中心，专为超级产品经理打造。
+              <span className="block mt-2 text-sm font-mono text-zinc-400 bg-zinc-100/50 inline-block px-2 py-1 rounded">
+                拒绝噪音，只看信号 (Quality &gt; 92 for Creative)
               </span>
             </p>
           </div>
           <FetchButton lastFetchedAt={lastUpdate?.lastFetchedAt} />
         </div>
 
-        {/* 标签页 - 使用 value 控制选中状态，修复闪退问题 */}
+        {/* 标签页 */}
         <Tabs value={currentSource} className="w-full">
-          <div className="mb-8 flex items-center justify-between">
-            <TabsList className="h-9 bg-zinc-100/50 p-1">
-              {['ALL', 'HACKER_NEWS', 'GITHUB', 'DEV_TO', 'MY_FAVORITES'].map((tab) => (
+          <div className="mb-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <TabsList className="h-auto flex-wrap bg-zinc-100/50 p-1 gap-1">
+              {Object.keys(TAB_LABELS).map((tab) => (
                 <TabsTrigger 
                   key={tab} 
                   value={tab}
-                  className="rounded-sm px-4 py-1 text-xs font-medium data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  className="rounded-md px-4 py-2 text-sm font-medium data-[state=active]:bg-white data-[state=active]:shadow-sm data-[state=active]:text-foreground text-muted-foreground transition-all"
                   asChild
                 >
                   <Link href={`/?source=${tab}`} replace>
-                    {TAB_LABELS[tab] || tab}
+                    {TAB_LABELS[tab]}
                   </Link>
                 </TabsTrigger>
               ))}
             </TabsList>
             
             <span className="hidden text-xs font-mono text-zinc-400 sm:inline-block">
-              {articles.length} 条信号
+              {articles.length} signals found
             </span>
           </div>
 
           {/* 内容区域 */}
           <TabsContent value={currentSource} className="mt-0 focus-visible:outline-none focus-visible:ring-0">
-            <div className="grid gap-6">
+            <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
               {articles.length === 0 ? (
-                <div className="py-20 text-center text-muted-foreground">
-                  <p>暂无信号。</p>
-                  <p className="text-sm mt-2">
-                    {currentSource === 'MY_FAVORITES' 
-                      ? '暂无收藏内容。点击星星图标即可收藏。'
-                      : '该分类下暂无内容。'}
-                  </p>
+                <div className="col-span-full py-32 text-center">
+                  {currentSource === 'T3_CREATIVE' ? (
+                    <div className="space-y-4 max-w-md mx-auto">
+                      <div className="mx-auto h-12 w-12 rounded-full bg-zinc-100 flex items-center justify-center">
+                        <Sparkles className="h-6 w-6 text-zinc-400" />
+                      </div>
+                      <h3 className="text-lg font-medium text-foreground">AI 正在全网蹲守神作</h3>
+                      <p className="text-muted-foreground text-sm leading-relaxed">
+                        宁缺毋滥。只有评分超过 92 分的视觉创意内容才有资格出现在这里。<br/>
+                        请耐心等待，或者先去看看别的分类。
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="text-muted-foreground">
+                      <p>暂无信号。</p>
+                      <p className="text-sm mt-2">
+                        {currentSource === 'MY_FAVORITES' 
+                          ? '点击星星图标即可收藏。'
+                          : '请尝试点击右上角“抓取情报”按钮。'}
+                      </p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 articles.map((article, index) => (

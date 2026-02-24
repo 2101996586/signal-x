@@ -104,6 +104,16 @@ async function fetchSource(source: any) {
         continue;
       }
 
+      // --- 92分防线 (Phase 2 Upgrade) ---
+      if (source.type === 'T3_CREATIVE') {
+        if (scoreResult.totalScore <= 92) {
+          console.log(`🛑 [92分防线] 已拦截 T3 低分内容 (Score: ${scoreResult.totalScore}): ${item.title}`);
+          continue; // 直接丢弃，不入库
+        }
+        console.log(`✨ [92分防线] T3 优质内容通过 (Score: ${scoreResult.totalScore}): ${item.title}`);
+      }
+      // --------------------------------
+
       console.log(`[Fetcher] Scored: ${scoreResult.totalScore} (Q:${scoreResult.contentQuality} C:${scoreResult.sourceCredibility} F:${scoreResult.freshness})`);
 
       // 3. 存入数据库
@@ -151,7 +161,7 @@ async function fetchSource(source: any) {
 }
 
 export async function runFetchCycle() {
-  console.log('--- Starting Fetch Cycle ---');
+  console.log('--- Starting Fetch Cycle (Phase 2) ---');
   if (proxyUrl) {
     console.log(`[System] Using Proxy: ${proxyUrl}`);
   }
