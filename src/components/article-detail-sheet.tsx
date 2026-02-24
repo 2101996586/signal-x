@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ExternalLink, Hash, Clock } from "lucide-react";
+import { ExternalLink, Hash, Clock, Sparkles } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ScoreBadge } from "./score-badge";
@@ -38,9 +38,13 @@ interface ArticleDetailSheetProps {
 }
 
 export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDetailSheetProps) {
-  const points = article.signals?.keyPoints 
-    ? JSON.parse(article.signals.keyPoints) 
-    : [];
+  // 解析 keyPoints
+  let points: string[] = [];
+  try {
+    points = article.signals?.keyPoints ? JSON.parse(article.signals.keyPoints) : [];
+  } catch (e) {
+    console.error("Failed to parse keyPoints", e);
+  }
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
@@ -84,7 +88,7 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
               <>
                 {/* 维度分数 */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                     维度评分
                   </h3>
                   <div className="grid gap-4">
@@ -94,32 +98,34 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
                   </div>
                 </div>
 
-                {/* AI 核心摘要 */}
+                {/* AI 核心摘要 (Analysis) */}
                 <div className="space-y-4">
-                  <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                    核心摘要
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                    深度内容提炼
                   </h3>
-                  <div className="rounded-xl bg-zinc-50/50 p-6 border border-border/40">
-                    <p className="text-base leading-relaxed text-zinc-700">
+                  <div className="rounded-xl bg-zinc-50/80 p-6 border border-border/60">
+                    <p className="text-base leading-7 text-zinc-800 text-justify">
                       {article.signals.aiAnalysis || "暂无摘要分析..."}
                     </p>
                   </div>
                 </div>
 
-                {/* 核心亮点 */}
+                {/* 核心亮点 (Key Points) - 重点展示 */}
                 {points.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-medium text-muted-foreground uppercase tracking-wider">
-                      核心亮点
+                    <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                      核心技术亮点
                     </h3>
-                    <ul className="space-y-3">
-                      {points.map((point: string, i: number) => (
-                        <li key={i} className="flex items-start gap-3">
-                          <span className="mt-1.5 flex h-1.5 w-1.5 shrink-0 rounded-full bg-zinc-400" />
-                          <span className="text-base text-zinc-700">{point}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    <div className="pl-2">
+                      <ul className="space-y-3 list-disc list-outside ml-4 marker:text-zinc-400">
+                        {points.map((point: string, i: number) => (
+                          <li key={i} className="text-base text-zinc-700 pl-1 leading-relaxed">
+                            {point}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                 )}
               </>
@@ -129,7 +135,7 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
           {/* 底部按钮 */}
           <div className="sticky bottom-0 border-t border-border/40 bg-background/80 p-8 backdrop-blur-xl">
             <Button 
-              className="w-full h-12 text-base font-medium shadow-none hover:bg-zinc-800" 
+              className="w-full h-12 text-base font-medium shadow-none hover:bg-zinc-800 transition-colors" 
               onClick={() => window.open(article.url, '_blank')}
             >
               阅读英文原文
@@ -144,10 +150,10 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
 
 function ScoreRow({ label, score }: { label: string; score: number }) {
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2">
       <div className="flex justify-between text-sm">
-        <span className="text-zinc-600">{label}</span>
-        <span className="font-mono font-medium">{score}</span>
+        <span className="text-zinc-600 font-medium">{label}</span>
+        <span className="font-mono font-medium text-zinc-900">{score}</span>
       </div>
       <Progress value={score} className="h-1.5 bg-zinc-100" />
     </div>
