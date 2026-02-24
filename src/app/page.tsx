@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { ArticleCard } from "@/components/article-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import Link from "next/link";
 
 // 强制动态渲染，保证获取最新数据
 export const dynamic = 'force-dynamic';
@@ -55,8 +56,8 @@ export default async function HomePage({
           </p>
         </div>
 
-        {/* 标签页 */}
-        <Tabs defaultValue="ALL" className="w-full">
+        {/* 标签页 - 使用 value 控制选中状态，修复闪退问题 */}
+        <Tabs value={currentSource} className="w-full">
           <div className="mb-8 flex items-center justify-between">
             <TabsList className="h-9 bg-zinc-100/50 p-1">
               {['ALL', 'HACKER_NEWS', 'GITHUB', 'DEV_TO'].map((tab) => (
@@ -64,8 +65,11 @@ export default async function HomePage({
                   key={tab} 
                   value={tab}
                   className="rounded-sm px-4 py-1 text-xs font-medium data-[state=active]:bg-white data-[state=active]:shadow-sm"
+                  asChild
                 >
-                  <a href={`/?source=${tab}`}>{TAB_LABELS[tab] || tab}</a>
+                  <Link href={`/?source=${tab}`} replace>
+                    {TAB_LABELS[tab] || tab}
+                  </Link>
                 </TabsTrigger>
               ))}
             </TabsList>
@@ -75,7 +79,8 @@ export default async function HomePage({
             </span>
           </div>
 
-          <TabsContent value="ALL" className="mt-0">
+          {/* 内容区域 - 移除多余的 TabsContent 嵌套，简化逻辑 */}
+          <TabsContent value={currentSource} className="mt-0 focus-visible:outline-none focus-visible:ring-0">
             <div className="grid gap-6">
               {articles.length === 0 ? (
                 <div className="py-20 text-center text-muted-foreground">
@@ -89,19 +94,6 @@ export default async function HomePage({
               )}
             </div>
           </TabsContent>
-          
-          {/* 其他 TabsContent 可以复用或单独处理，这里简单处理 */}
-          {['HACKER_NEWS', 'GITHUB', 'DEV_TO'].map((tab) => (
-             <TabsContent key={tab} value={tab} className="mt-0">
-               {currentSource === tab && (
-                 <div className="grid gap-6">
-                   {articles.map((article, index) => (
-                     <ArticleCard key={article.id} article={article} index={index} />
-                   ))}
-                 </div>
-               )}
-             </TabsContent>
-          ))}
         </Tabs>
       </div>
     </div>

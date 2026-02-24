@@ -20,8 +20,8 @@ const parser = new Parser({
   },
 });
 
-// 获取配置
-const FETCH_LIMIT = parseInt(process.env.FETCH_LIMIT || '5', 10); // 每次每个源最多抓取5篇，节省token
+// 获取配置 - 默认提高到 10 篇
+const FETCH_LIMIT = parseInt(process.env.FETCH_LIMIT || '10', 10); 
 const CRON_SCHEDULE = '0 * * * *'; // 每小时执行一次 (0分时)
 
 async function scoreArticle(title: string, content: string, sourceName: string): Promise<ScoringResult | null> {
