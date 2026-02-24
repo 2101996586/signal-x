@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ExternalLink, Clock, Hash } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
+import { zhCN } from "date-fns/locale";
 import { ScoreBadge } from "./score-badge";
 
 // 模拟数据接口，后续会替换为 Prisma 类型
@@ -57,7 +58,7 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
                 </Badge>
                 <span className="flex items-center gap-1">
                   <Clock className="h-3 w-3" />
-                  {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true })}
+                  {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: zhCN })}
                 </span>
               </div>
               <a 
@@ -86,12 +87,12 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
             </p>
           )}
           
-          {/* 评分详情 - 仅在 hover 或特定状态下显示，或者一直显示但保持极简 */}
+          {/* 评分详情 - 汉化指标 */}
           {article.signals && (
             <div className="flex flex-wrap gap-4 pt-2 border-t border-border/40">
-              <ScoreBadge score={article.signals.contentQuality} label="Quality" size="sm" className="opacity-70" />
-              <ScoreBadge score={article.signals.sourceCredibility} label="Credibility" size="sm" className="opacity-70" />
-              <ScoreBadge score={article.signals.freshness} label="Freshness" size="sm" className="opacity-70" />
+              <ScoreBadge score={article.signals.contentQuality} label="内容深度" size="sm" className="opacity-70" />
+              <ScoreBadge score={article.signals.sourceCredibility} label="信源可信" size="sm" className="opacity-70" />
+              <ScoreBadge score={article.signals.freshness} label="时效热度" size="sm" className="opacity-70" />
             </div>
           )}
 

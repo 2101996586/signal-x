@@ -17,7 +17,7 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Signal-X (Solo)",
-  description: "AI-Powered Tech News Aggregator for Local Solo Use",
+  description: "AI 驱动的极客资讯聚合器，专为独立开发者打造。",
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="zh-CN" className="h-full antialiased">
       <body
         className={cn(
           "min-h-full bg-background font-sans text-foreground selection:bg-zinc-200 selection:text-zinc-900",

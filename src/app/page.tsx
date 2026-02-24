@@ -24,6 +24,13 @@ async function getArticles(sourceType?: string) {
   });
 }
 
+const TAB_LABELS: Record<string, string> = {
+  ALL: '全部',
+  HACKER_NEWS: '极客新闻',
+  GITHUB: '开源趋势',
+  DEV_TO: '开发者社区',
+};
+
 export default async function HomePage({
   searchParams,
 }: {
@@ -41,9 +48,9 @@ export default async function HomePage({
             Signal-X
           </h1>
           <p className="max-w-xl text-lg text-muted-foreground leading-relaxed">
-            AI-filtered tech news for the solo hacker. 
+            AI 驱动的极客资讯聚合器，专为独立开发者打造。
             <span className="block mt-1 text-sm font-mono text-zinc-400">
-              No noise. Just signals.
+              拒绝噪音，只看信号。
             </span>
           </p>
         </div>
@@ -58,13 +65,13 @@ export default async function HomePage({
                   value={tab}
                   className="rounded-sm px-4 py-1 text-xs font-medium data-[state=active]:bg-white data-[state=active]:shadow-sm"
                 >
-                  <a href={`/?source=${tab}`}>{tab.replace('_', ' ')}</a>
+                  <a href={`/?source=${tab}`}>{TAB_LABELS[tab] || tab}</a>
                 </TabsTrigger>
               ))}
             </TabsList>
             
             <span className="hidden text-xs font-mono text-zinc-400 sm:inline-block">
-              {articles.length} signals found
+              {articles.length} 条信号
             </span>
           </div>
 
@@ -72,8 +79,8 @@ export default async function HomePage({
             <div className="grid gap-6">
               {articles.length === 0 ? (
                 <div className="py-20 text-center text-muted-foreground">
-                  <p>No signals detected yet.</p>
-                  <p className="text-sm mt-2">Run the fetcher to start.</p>
+                  <p>暂无信号。</p>
+                  <p className="text-sm mt-2">请运行抓取任务开始使用。</p>
                 </div>
               ) : (
                 articles.map((article, index) => (
