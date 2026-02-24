@@ -3,6 +3,7 @@ import Parser from 'rss-parser';
 import { prisma } from './prisma';
 import { ai, SCORING_PROMPT, ScoringResult } from './ai';
 import { HttpsProxyAgent } from 'https-proxy-agent';
+import { sendEmailAlert } from './notifier';
 
 // 配置代理
 const proxyUrl = process.env.HTTPS_PROXY || process.env.http_proxy;
@@ -151,6 +152,25 @@ async function fetchSource(source: any) {
           },
         },
       });
+
+      // --- Phase 3: 主动防御邮件告警 ---
+      // 只有 90 分以上的极品情报才配发邮件
+      if (scoreResult.totalScore >= 90) {
+        console.log(`📧 [Email Alert] Triggering alert for high score article: ${scoreResult.totalScore}`);
+        await sendEmailAlert({
+          title: item.title,
+          summary: scoreResult.analysis || item.contentSnippet || '暂无摘要',
+          score: scoreResult.totalScore,
+          url: item.link,
+          sourceName: source.name,
+          scores: {
+            quality: scoreResult.contentQuality,
+            credibility: scoreResult.sourceCredibility,
+            freshness: scoreResult.freshness
+          }
+        });
+      }
+      // --------------------------------
 
       newCount++;
     }
