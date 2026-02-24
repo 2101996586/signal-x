@@ -15,6 +15,7 @@ export interface ScoringResult {
   totalScore: number;
   analysis: string;
   keyPoints: string[];
+  translatedTitle: string; // 新增：中文爆款标题
 }
 
 export const SCORING_PROMPT = `你是一位“精通 AI 编程、搞过 Crypto 合约、懂市场营销、且对临床心理学/精神分析(Psychoanalysis)/CBT 有极高热情的超级产品经理”。
@@ -35,6 +36,10 @@ export const SCORING_PROMPT = `你是一位“精通 AI 编程、搞过 Crypto �
    - 提取 3 个【中文硬核亮点】。
    - 必须是具体的技术点、数据或独特洞察。
    - 每个亮点控制在 15 字以内。
+6. 中文爆款标题 (translatedTitle)：
+   - 极其重要！请根据文章内容，将其英文原标题翻译并重写为一个极其吸引眼球、犀利且说人话的中文标题（类似顶尖自媒体或黑客爆款文的标题风）。
+   - 字数控制在 25 字以内。
+   - 例如：原标题 "Understanding LLM Architecture"，重写为 "彻底搞懂 LLM 架构：从 Transformer 到推理优化"。
 
 请严格返回合法的 JSON 格式，不要包含 markdown 代码块标记，格式如下：
 {
@@ -42,7 +47,8 @@ export const SCORING_PROMPT = `你是一位“精通 AI 编程、搞过 Crypto �
   "sourceCredibility": number,
   "freshness": number,
   "analysis": "这里是100-150字的犀利中文点评...",
-  "keyPoints": ["硬核亮点1", "硬核亮点2", "硬核亮点3"]
+  "keyPoints": ["硬核亮点1", "硬核亮点2", "硬核亮点3"],
+  "translatedTitle": "这里是25字以内的中文爆款标题"
 }
 
 文章内容：`;

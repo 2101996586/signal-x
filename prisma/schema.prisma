@@ -89,6 +89,7 @@ model Signal {
   // AI分析详情
   aiAnalysis        String?  @map("ai_analysis") // 简短分析文本
   keyPoints         String?  @map("key_points")  // JSON string: ["point1", "point2"]
+  translatedTitle   String?  @map("translated_title") // 新增：中文爆款标题
   
   scoredAt          DateTime @default(now()) @map("scored_at")
   

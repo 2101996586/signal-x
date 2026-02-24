@@ -37,6 +37,7 @@ interface ArticleDetailSheetProps {
       freshness: number;
       aiAnalysis?: string | null;
       keyPoints?: string | null;
+      translatedTitle?: string | null;
     } | null;
     favorites?: any[];
   };
@@ -196,9 +197,16 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
               </div>
             </div>
             
-            <h2 className="text-2xl font-bold tracking-tight leading-tight text-foreground">
-              {article.title}
-            </h2>
+            <div className="space-y-1">
+              <h2 className="text-2xl font-bold tracking-tight leading-tight text-foreground">
+                {article.signals?.translatedTitle || article.title}
+              </h2>
+              {article.signals?.translatedTitle && (
+                 <p className="text-lg text-muted-foreground font-medium leading-snug">
+                   {article.title}
+                 </p>
+              )}
+            </div>
 
             {/* 总分展示 */}
             {article.signals && (

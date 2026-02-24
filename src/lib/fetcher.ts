@@ -148,17 +148,17 @@ async function fetchSource(source: any) {
               totalScore: scoreResult.totalScore,
               aiAnalysis: scoreResult.analysis,
               keyPoints: JSON.stringify(scoreResult.keyPoints),
+              translatedTitle: scoreResult.translatedTitle, // 存入中文爆款标题
             },
           },
         },
       });
 
       // --- Phase 3: 主动防御邮件告警 ---
-      // 只有 90 分以上的极品情报才配发邮件
-      if (scoreResult.totalScore >= 90) {
+      if (scoreResult.totalScore >= 92) {
         console.log(`📧 [Email Alert] Triggering alert for high score article: ${scoreResult.totalScore}`);
         await sendEmailAlert({
-          title: item.title,
+          title: scoreResult.translatedTitle || item.title, // 邮件优先使用中文标题
           summary: scoreResult.analysis || item.contentSnippet || '暂无摘要',
           score: scoreResult.totalScore,
           url: item.link,

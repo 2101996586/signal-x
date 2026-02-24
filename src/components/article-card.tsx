@@ -28,6 +28,7 @@ interface ArticleCardProps {
       freshness: number;
       aiAnalysis?: string | null;
       keyPoints?: string | null;
+      translatedTitle?: string | null; // 新增
     } | null;
     favorites?: any[]; // Prisma relation
   };
@@ -75,6 +76,10 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
     }
   };
 
+  // 标题逻辑：优先显示中文爆款标题
+  const displayTitle = article.signals?.translatedTitle || article.title;
+  const subtitle = article.signals?.translatedTitle ? article.title : null;
+
   return (
     <>
       <motion.div
@@ -95,7 +100,7 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
         <Card className="h-full border-border bg-card/50 backdrop-blur-sm transition-colors hover:bg-card/80 hover:border-zinc-300 dark:hover:border-zinc-700">
           <CardHeader className="space-y-4 pb-4">
             <div className="flex items-start justify-between gap-4">
-              <div className="space-y-1">
+              <div className="space-y-1.5 flex-1">
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Badge variant="outline" className="rounded-full border-zinc-200 bg-zinc-50 px-2 py-0 text-zinc-600 font-normal group-hover:bg-zinc-100 transition-colors">
                     {article.source.name}
@@ -105,15 +110,24 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
                     {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: zhCN })}
                   </span>
                 </div>
+                
+                {/* 主标题 (中文爆款) */}
                 <h3 
-                  className="block text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-100 leading-tight pr-8"
+                  className="block text-xl font-bold tracking-tight text-foreground transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-100 leading-snug pr-8"
                 >
-                  {article.title}
+                  {displayTitle}
                 </h3>
+
+                {/* 副标题 (英文原味) */}
+                {subtitle && (
+                  <p className="text-sm text-muted-foreground font-medium line-clamp-1 pr-8 opacity-80">
+                    {subtitle}
+                  </p>
+                )}
               </div>
               
               {article.signals && (
-                <div className="shrink-0">
+                <div className="shrink-0 pt-1">
                   <ScoreBadge score={article.signals.totalScore} size="lg" />
                 </div>
               )}
