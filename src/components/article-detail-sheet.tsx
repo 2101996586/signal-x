@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ExternalLink, Hash, Clock, Sparkles, Star, Target, Languages, Loader2, Bot } from "lucide-react";
+import { ExternalLink, Hash, Clock, Sparkles, Star, Target, Languages, Loader2, Bot, Volume2, StopCircle } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ScoreBadge } from "./score-badge";
@@ -19,6 +19,7 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 import Markdown from 'markdown-to-jsx';
+import { useSpeech } from "@/hooks/use-speech";
 
 interface ArticleDetailSheetProps {
   isOpen: boolean;
@@ -56,6 +57,7 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
   const [translation, setTranslation] = useState<string | null>(null);
   const [isTranslating, setIsTranslating] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
+  const { speak, stop, isSpeaking } = useSpeech();
 
   // 同步收藏状态，重置翻译状态
   useEffect(() => {
@@ -64,8 +66,11 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
       setTranslation(null); // 每次打开重置翻译
       setIsTranslating(false);
       setLoadingStep(0);
+      stop(); // 停止之前的朗读
+    } else {
+      stop(); // 关闭时停止朗读
     }
-  }, [isOpen, article.favorites]);
+  }, [isOpen, article.favorites, stop]);
 
   // 加载动画逻辑
   useEffect(() => {
@@ -274,10 +279,31 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
                 {/* 翻译结果展示区 */}
                 {translation && (
                   <div className="mt-8 pt-8 border-t border-dashed border-zinc-200 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                     <h3 className="mb-4 text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
-                      <Languages className="h-3.5 w-3.5 text-indigo-500" />
-                      AI 毒舌全文翻译
-                    </h3>
+                     <div className="flex items-center justify-between mb-4">
+                        <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-2">
+                          <Languages className="h-3.5 w-3.5 text-indigo-500" />
+                          AI 毒舌全文翻译
+                        </h3>
+                        
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-6 px-2 text-xs text-indigo-600 hover:text-indigo-700 hover:bg-indigo-50"
+                          onClick={() => isSpeaking ? stop() : speak(translation)}
+                        >
+                          {isSpeaking ? (
+                            <>
+                              <StopCircle className="mr-1 h-3 w-3 animate-pulse" />
+                              停止朗读
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="mr-1 h-3 w-3" />
+                              朗读神作
+                            </>
+                          )}
+                        </Button>
+                     </div>
                     <div className="prose prose-zinc prose-sm max-w-none text-zinc-700 leading-relaxed">
                       <Markdown>{translation}</Markdown>
                     </div>

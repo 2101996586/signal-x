@@ -3,6 +3,7 @@ import { ArticleCard } from "@/components/article-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
 import { FetchButton } from "@/components/fetch-button";
+import { BriefingButton } from "@/components/briefing-button";
 import { Sparkles } from "lucide-react";
 
 // 强制动态渲染，保证获取最新数据，击穿缓存
@@ -78,7 +79,7 @@ export default async function HomePage({
         <div className="mb-16 flex flex-col md:flex-row md:items-start justify-between gap-6">
           <div className="space-y-4">
             <h1 className="text-4xl font-bold tracking-tight text-foreground sm:text-5xl font-mono">
-              Signal-X <span className="text-amber-500">.</span> Phase 2
+              Signal-X <span className="text-amber-500">.</span> Phase 3
             </h1>
             <p className="max-w-xl text-lg text-muted-foreground leading-relaxed">
               AI 驱动的跨界情报中心，专为超级产品经理打造。
@@ -87,7 +88,10 @@ export default async function HomePage({
               </span>
             </p>
           </div>
-          <FetchButton lastFetchedAt={lastUpdate?.lastFetchedAt} />
+          <div className="flex flex-col gap-2 items-end">
+            <FetchButton lastFetchedAt={lastUpdate?.lastFetchedAt} />
+            <BriefingButton articles={articles} />
+          </div>
         </div>
 
         {/* 标签页 */}
