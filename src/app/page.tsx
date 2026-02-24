@@ -1,14 +1,32 @@
 import { prisma } from "@/lib/prisma";
 import { ArticleCard } from "@/components/article-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import Link from "next/link";
 
-// 强制动态渲染，保证获取最新数据
+// 强制动态渲染，保证获取最新数据，击穿缓存
 export const dynamic = 'force-dynamic';
 
 async function getArticles(sourceType?: string) {
-  const where = sourceType && sourceType !== 'ALL' ? { source: { type: sourceType } } : {};
+  let where: any = {};
+
+  // 构建过滤条件
+  if (sourceType && sourceType !== 'ALL') {
+    if (sourceType === 'DEV_TO') {
+      // "开发者社区" Tab -> 聚合 DEV_TO 和 LOBSTERS (如果有)
+      where = {
+        source: {
+          type: { in: ['DEV_TO', 'LOBSTERS'] }
+        }
+      };
+    } else {
+      // 其他 Tab -> 直接匹配数据库中的 type 字段
+      where = {
+        source: {
+          type: sourceType
+        }
+      };
+    }
+  }
   
   return prisma.article.findMany({
     where,
@@ -32,12 +50,18 @@ const TAB_LABELS: Record<string, string> = {
   DEV_TO: '开发者社区',
 };
 
+// Next.js 15+ searchParams 是 Promise
+type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
+
 export default async function HomePage({
   searchParams,
 }: {
-  searchParams: { source?: string };
+  searchParams: SearchParams;
 }) {
-  const currentSource = searchParams.source || 'ALL';
+  // 必须 await searchParams 才能获取参数
+  const params = await searchParams;
+  const currentSource = (params.source as string) || 'ALL';
+  
   const articles = await getArticles(currentSource);
 
   return (
@@ -85,7 +109,9 @@ export default async function HomePage({
               {articles.length === 0 ? (
                 <div className="py-20 text-center text-muted-foreground">
                   <p>暂无信号。</p>
-                  <p className="text-sm mt-2">请运行抓取任务开始使用。</p>
+                  <p className="text-sm mt-2">
+                    {currentSource === 'ALL' ? '请运行抓取任务开始使用。' : '该分类下暂无内容。'}
+                  </p>
                 </div>
               ) : (
                 articles.map((article, index) => (
