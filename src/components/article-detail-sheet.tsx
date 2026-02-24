@@ -11,10 +11,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ExternalLink, Hash, Clock, Sparkles } from "lucide-react";
+import { ExternalLink, Hash, Clock, Sparkles, Star } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ScoreBadge } from "./score-badge";
+import { useState, useEffect } from "react";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface ArticleDetailSheetProps {
   isOpen: boolean;
@@ -34,10 +37,46 @@ interface ArticleDetailSheetProps {
       aiAnalysis?: string | null;
       keyPoints?: string | null;
     } | null;
+    favorites?: any[];
   };
 }
 
 export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDetailSheetProps) {
+  const router = useRouter();
+  const [isFavorited, setIsFavorited] = useState(false);
+
+  // 同步收藏状态
+  useEffect(() => {
+    if (isOpen) {
+      setIsFavorited(article.favorites && article.favorites.length > 0 ? true : false);
+    }
+  }, [isOpen, article.favorites]);
+
+  const handleFavorite = async () => {
+    const newState = !isFavorited;
+    setIsFavorited(newState);
+
+    try {
+      const res = await fetch("/api/favorites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId: article.id }),
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        toast.success(newState ? "已收藏" : "已取消收藏");
+        router.refresh();
+      } else {
+        setIsFavorited(!newState);
+        toast.error("操作失败");
+      }
+    } catch (error) {
+      setIsFavorited(!newState);
+      toast.error("网络错误");
+    }
+  };
+
   // 解析 keyPoints
   let points: string[] = [];
   try {
@@ -52,14 +91,24 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
         <div className="flex flex-col h-full">
           {/* Header 区域 */}
           <div className="px-8 pt-12 pb-6 space-y-6">
-            <div className="flex items-center gap-3 text-sm text-muted-foreground">
-              <Badge variant="secondary" className="font-normal bg-zinc-100 text-zinc-600 hover:bg-zinc-200">
-                {article.source.name}
-              </Badge>
-              <span className="flex items-center gap-1">
-                <Clock className="h-3 w-3" />
-                {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: zhCN })}
-              </span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                <Badge variant="secondary" className="font-normal bg-zinc-100 text-zinc-600 hover:bg-zinc-200">
+                  {article.source.name}
+                </Badge>
+                <span className="flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: zhCN })}
+                </span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-zinc-400 hover:text-amber-400 hover:bg-transparent"
+                onClick={handleFavorite}
+              >
+                <Star className={`h-5 w-5 ${isFavorited ? "fill-amber-400 text-amber-400" : ""}`} />
+              </Button>
             </div>
             
             <h2 className="text-2xl font-bold tracking-tight leading-tight text-foreground">

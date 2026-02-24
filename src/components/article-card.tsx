@@ -4,11 +4,14 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, Clock, Hash, ChevronRight } from "lucide-react";
+import { ExternalLink, Clock, Hash, ChevronRight, Star } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ScoreBadge } from "./score-badge";
 import { ArticleDetailSheet } from "./article-detail-sheet";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useRouter } from "next/navigation";
 
 interface ArticleCardProps {
   article: {
@@ -24,27 +27,53 @@ interface ArticleCardProps {
       sourceCredibility: number;
       freshness: number;
       aiAnalysis?: string | null;
-      keyPoints?: string | null; // JSON string
+      keyPoints?: string | null;
     } | null;
+    favorites?: any[]; // Prisma relation
   };
   index: number;
 }
 
 export function ArticleCard({ article, index }: ArticleCardProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const router = useRouter();
   
+  // 初始状态
+  const [isFavorited, setIsFavorited] = useState(
+    article.favorites && article.favorites.length > 0
+  );
+
   const points = article.signals?.keyPoints 
     ? JSON.parse(article.signals.keyPoints) 
     : [];
 
-  // 解析 keyPoints，如果解析失败（可能是中文逗号分隔），尝试按换行或逗号分割
-  let displayPoints = [];
-  try {
-    displayPoints = JSON.parse(article.signals?.keyPoints || "[]");
-  } catch (e) {
-    // 兼容旧数据或非 JSON 格式
-    displayPoints = [];
-  }
+  const handleFavorite = async (e: React.MouseEvent) => {
+    e.stopPropagation(); // 阻止打开 Sheet
+    
+    // 乐观更新
+    const newState = !isFavorited;
+    setIsFavorited(newState);
+
+    try {
+      const res = await fetch("/api/favorites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId: article.id }),
+      });
+      const data = await res.json();
+      
+      if (data.success) {
+        toast.success(newState ? "已收藏" : "已取消收藏");
+        router.refresh(); // 刷新以更新 Tab 计数等
+      } else {
+        setIsFavorited(!newState); // 回滚
+        toast.error("操作失败");
+      }
+    } catch (error) {
+      setIsFavorited(!newState);
+      toast.error("网络错误");
+    }
+  };
 
   return (
     <>
@@ -60,7 +89,7 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
           scale: 1.01,
           transition: { duration: 0.4, ease: "easeOut" }
         }}
-        className="group cursor-pointer"
+        className="group cursor-pointer relative"
         onClick={() => setIsOpen(true)}
       >
         <Card className="h-full border-border bg-card/50 backdrop-blur-sm transition-colors hover:bg-card/80 hover:border-zinc-300 dark:hover:border-zinc-700">
@@ -77,7 +106,7 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
                   </span>
                 </div>
                 <h3 
-                  className="block text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-100 leading-tight"
+                  className="block text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-zinc-900 dark:group-hover:text-zinc-100 leading-tight pr-8"
                 >
                   {article.title}
                 </h3>
@@ -89,6 +118,17 @@ export function ArticleCard({ article, index }: ArticleCardProps) {
                 </div>
               )}
             </div>
+            
+            {/* 收藏按钮 - 绝对定位在右上角 */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute top-4 right-16 h-8 w-8 text-zinc-400 hover:text-amber-400 hover:bg-transparent"
+              onClick={handleFavorite}
+            >
+              <Star className={`h-5 w-5 ${isFavorited ? "fill-amber-400 text-amber-400" : ""}`} />
+            </Button>
+
           </CardHeader>
           
           <CardContent className="space-y-4">
