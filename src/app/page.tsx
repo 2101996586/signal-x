@@ -3,7 +3,6 @@ import { ArticleCard } from "@/components/article-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Link from "next/link";
 import { FetchButton } from "@/components/fetch-button";
-import { BriefingButton } from "@/components/briefing-button";
 import { Sparkles } from "lucide-react";
 
 // 强制动态渲染，保证获取最新数据，击穿缓存
@@ -90,7 +89,6 @@ export default async function HomePage({
           </div>
           <div className="flex flex-col gap-2 items-end">
             <FetchButton lastFetchedAt={lastUpdate?.lastFetchedAt} />
-            <BriefingButton articles={articles} />
           </div>
         </div>
 

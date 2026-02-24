@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import { GlobalSearch } from "@/components/global-search";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -53,6 +54,7 @@ export default function RootLayout({
           </header>
           <main className="flex-1">{children}</main>
         </div>
+        <GlobalSearch />
         <Toaster />
       </body>
     </html>
