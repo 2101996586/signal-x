@@ -1,0 +1,137 @@
+// Signal-X 本地单机版 (Local Solo Edition)
+// 适配 SQLite，0成本本地运行
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 1. 用户表 (本地版简化：主要用于记录偏好，甚至可以只存一条默认用户)
+model User {
+  id            String    @id @default(uuid())
+  email         String    @unique
+  name          String?
+  avatar        String?
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+  
+  // JSON字符串存储偏好设置
+  preferences   String?   @default("{}") // JSON string
+  
+  favorites     UserFavorite[]
+  readHistory   UserReadHistory[]
+  
+  @@map("users")
+}
+
+// 2. RSS源管理表
+model RssSource {
+  id            String    @id @default(uuid())
+  name          String
+  type          String    // "HACKER_NEWS", "GITHUB", "DEV_TO", "LOBSTERS"
+  url           String
+  baseScore     Int       @default(70) @map("base_score")
+  isActive      Boolean   @default(true) @map("is_active")
+  fetchInterval Int       @default(60) @map("fetch_interval") // 分钟
+  lastFetchedAt DateTime? @map("last_fetched_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  
+  articles      Article[]
+  
+  @@map("rss_sources")
+}
+
+// 3. 文章内容表
+model Article {
+  id            String    @id @default(uuid())
+  sourceId      String    @map("source_id")
+  externalId    String?   @map("external_id")
+  title         String
+  url           String
+  content       String?   // SQLite TEXT 可以存储大量文本
+  summary       String?
+  author        String?
+  publishedAt   DateTime  @map("published_at")
+  fetchedAt     DateTime  @default(now()) @map("fetched_at")
+  imageUrl      String?   @map("image_url")
+  
+  // SQLite不支持数组，使用JSON字符串存储标签
+  tags          String?   @default("[]") // JSON string: ["tech", "ai"]
+  
+  source        RssSource @relation(fields: [sourceId], references: [id])
+  signals       Signal?   // 1对1关系，每篇文章一个评分信号
+  favorites     UserFavorite[]
+  readHistory   UserReadHistory[]
+  
+  // 复合唯一索引，防止重复抓取
+  @@unique([sourceId, url])
+  @@index([publishedAt])
+  @@map("articles")
+}
+
+// 4. AI评分结果表 (核心)
+model Signal {
+  id                String   @id @default(uuid())
+  articleId         String   @unique @map("article_id") // 确保每篇文章只有一个信号
+  
+  // 三维度评分 (0-100)
+  contentQuality    Int      @map("content_quality")
+  sourceCredibility Int      @map("source_credibility")
+  freshness         Int      @map("freshness")
+  
+  // 加权总分
+  totalScore        Float    @map("total_score")
+  
+  // AI分析详情
+  aiAnalysis        String?  @map("ai_analysis") // 简短分析文本
+  keyPoints         String?  @map("key_points")  // JSON string: ["point1", "point2"]
+  
+  scoredAt          DateTime @default(now()) @map("scored_at")
+  
+  article           Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  
+  @@index([totalScore])
+  @@map("signals")
+}
+
+// 5. 用户收藏表
+model UserFavorite {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  articleId   String   @map("article_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  
+  @@unique([userId, articleId])
+  @@map("user_favorites")
+}
+
+// 6. 用户阅读历史表
+model UserReadHistory {
+  id          String   @id @default(uuid())
+  userId      String   @map("user_id")
+  articleId   String   @map("article_id")
+  readAt      DateTime @default(now()) @map("read_at")
+  
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article     Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  
+  @@map("user_read_history")
+}
+
+// 7. 系统配置表 (KV存储)
+model SystemConfig {
+  id          String   @id @default(uuid())
+  key         String   @unique
+  value       String   // JSON string or plain text
+  description String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  
+  @@map("system_configs")
+}
