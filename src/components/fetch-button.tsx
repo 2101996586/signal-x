@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { RefreshCw } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { RefreshCw, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { useRouter } from "next/navigation";
 
@@ -12,34 +13,75 @@ interface FetchButtonProps {
 
 export function FetchButton({ lastFetchedAt }: FetchButtonProps) {
   const [isLoading, setIsLoading] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [statusText, setStatusText] = useState("");
   const router = useRouter();
 
   const handleFetch = async (isAuto = false) => {
     if (isLoading) return;
     setIsLoading(true);
+    setProgress(0);
     
     if (!isAuto) {
-      toast.info("正在启动抓取引擎...");
+      // toast.info("正在启动抓取引擎...");
     }
 
     try {
-      const res = await fetch("/api/fetch", { method: "POST" });
-      const data = await res.json();
+      // 1. 获取所有源
+      setStatusText("正在初始化情报网...");
+      const sourcesRes = await fetch("/api/sources");
+      const { sources } = await sourcesRes.json();
 
-      if (data.success) {
-        toast.success(`抓取完成，新增 ${data.newArticles} 条情报`);
-        router.refresh(); // 刷新服务端数据
-      } else {
-        toast.error("抓取失败，请检查日志");
+      if (!sources || sources.length === 0) {
+        toast.error("未找到有效的 RSS 源");
+        setIsLoading(false);
+        return;
       }
+
+      let totalNew = 0;
+      let completed = 0;
+
+      // 2. 分步抓取
+      for (const source of sources) {
+        setStatusText(`正在审阅: ${source.name} (${completed + 1}/${sources.length})`);
+        
+        try {
+          const res = await fetch("/api/fetch", { 
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sourceId: source.id })
+          });
+          const data = await res.json();
+          if (data.success) {
+            totalNew += data.newArticles;
+          }
+        } catch (err) {
+          console.error(`Failed to fetch ${source.name}`, err);
+        }
+
+        completed++;
+        setProgress((completed / sources.length) * 100);
+      }
+
+      // 3. 完成
+      setStatusText("情报网更新完毕！");
+      toast.success(`抓取完成，新增 ${totalNew} 条情报`);
+      router.refresh();
+      
+      // 延迟重置 UI
+      setTimeout(() => {
+        setIsLoading(false);
+        setStatusText("");
+        setProgress(0);
+      }, 2000);
+
     } catch (error) {
       toast.error("请求失败");
-    } finally {
       setIsLoading(false);
     }
   };
 
-  // 自动补抓逻辑 (8小时 = 8 * 60 * 60 * 1000 ms)
+  // 自动补抓逻辑 (8小时)
   useEffect(() => {
     if (!lastFetchedAt) return;
     
@@ -54,16 +96,27 @@ export function FetchButton({ lastFetchedAt }: FetchButtonProps) {
     }
   }, [lastFetchedAt]);
 
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-end gap-2 w-48">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground font-mono">
+          <RefreshCw className="h-3 w-3 animate-spin" />
+          {statusText}
+        </div>
+        <Progress value={progress} className="h-1.5 w-full bg-zinc-100" />
+      </div>
+    );
+  }
+
   return (
     <Button 
       variant="outline" 
       size="sm" 
       onClick={() => handleFetch(false)}
-      disabled={isLoading}
       className="gap-2"
     >
-      <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-      {isLoading ? "抓取中..." : "抓取情报"}
+      <RefreshCw className="h-4 w-4" />
+      抓取情报
     </Button>
   );
 }

@@ -14,7 +14,8 @@ const parser = new Parser({
     agent,
     timeout: 30000, // 30秒超时
     headers: {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+      'Accept': 'application/rss+xml, application/xml, text/xml, */*',
     },
   },
 });
@@ -151,7 +152,8 @@ async function fetchSource(source: any) {
     });
 
   } catch (error) {
-    console.error(`[Fetcher] Error fetching ${source.name}:`, error);
+    console.error(`❌ [Fetcher Error] Failed to fetch ${source.name}:`, error);
+    // 错误处理升级：即使出错也不影响后续流程，且不抛出异常
     if (error instanceof Error && error.message.includes('ETIMEDOUT')) {
       console.log('Tip: Check your network connection or configure HTTPS_PROXY in .env');
     }
@@ -160,15 +162,23 @@ async function fetchSource(source: any) {
   return newCount;
 }
 
-export async function runFetchCycle() {
-  console.log('--- Starting Fetch Cycle (Phase 2) ---');
+// 支持单源抓取或全量抓取
+export async function runFetchCycle(sourceId?: string) {
+  console.log('--- Starting Fetch Cycle (Phase 2 Enhanced) ---');
   if (proxyUrl) {
     console.log(`[System] Using Proxy: ${proxyUrl}`);
   }
 
-  const sources = await prisma.rssSource.findMany({
-    where: { isActive: true },
-  });
+  let sources;
+  if (sourceId) {
+    sources = await prisma.rssSource.findMany({
+      where: { id: sourceId, isActive: true },
+    });
+  } else {
+    sources = await prisma.rssSource.findMany({
+      where: { isActive: true },
+    });
+  }
 
   let totalNew = 0;
   for (const source of sources) {
