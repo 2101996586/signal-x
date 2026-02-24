@@ -32,7 +32,7 @@ model User {
 model RssSource {
   id            String    @id @default(uuid())
   name          String
-  type          String    // "HACKER_NEWS", "GITHUB", "DEV_TO", "LOBSTERS"
+  type          String    // "T0_AI_PRODUCT", "T1_MONEY_BIZ", etc.
   url           String
   baseScore     Int       @default(70) @map("base_score")
   isActive      Boolean   @default(true) @map("is_active")
@@ -62,7 +62,7 @@ model Article {
   // SQLite不支持数组，使用JSON字符串存储标签
   tags          String?   @default("[]") // JSON string: ["tech", "ai"]
   
-  source        RssSource @relation(fields: [sourceId], references: [id])
+  source        RssSource @relation(fields: [sourceId], references: [id], onDelete: Cascade) // 级联删除
   signals       Signal?   // 1对1关系，每篇文章一个评分信号
   favorites     UserFavorite[]
   readHistory   UserReadHistory[]
@@ -103,6 +103,7 @@ model UserFavorite {
   id          String   @id @default(uuid())
   userId      String   @map("user_id")
   articleId   String   @map("article_id")
+  note        String?  // 新增：用于存储 "exact_match" 等标记
   createdAt   DateTime @default(now()) @map("created_at")
   
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)

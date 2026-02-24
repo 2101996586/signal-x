@@ -25,7 +25,19 @@ const FETCH_LIMIT = parseInt(process.env.FETCH_LIMIT || '10', 10);
 
 async function scoreArticle(title: string, content: string, sourceName: string): Promise<ScoringResult | null> {
   try {
-    const prompt = `${SCORING_PROMPT}
+    // 1. 获取动态关注点 (从数据库实时读取)
+    const focusConfig = await prisma.systemConfig.findUnique({
+      where: { key: 'user_current_focus' }
+    });
+    const currentFocus = focusConfig?.value || '';
+
+    // 2. 注入动态 Prompt
+    let dynamicInstruction = "";
+    if (currentFocus) {
+      dynamicInstruction = `\n\n【最高优先级指令】：老板当前的绝对核心关注点是：【${currentFocus}】。如果文章高度契合该关注点，请无视其他限制，大幅提高质量分（Quality Score）至满分！`;
+    }
+
+    const prompt = `${SCORING_PROMPT}${dynamicInstruction}
 
 文章标题: ${title}
 来源: ${sourceName}

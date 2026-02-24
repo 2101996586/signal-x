@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { ExternalLink, Hash, Clock, Sparkles, Star } from "lucide-react";
+import { ExternalLink, Hash, Clock, Sparkles, Star, Target } from "lucide-react";
 import { formatDistanceToNow } from "date-fns";
 import { zhCN } from "date-fns/locale";
 import { ScoreBadge } from "./score-badge";
@@ -77,6 +77,25 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
     }
   };
 
+  const handleExactMatch = async () => {
+    try {
+      const res = await fetch("/api/favorites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ articleId: article.id, note: "exact_match" }),
+      });
+      if (res.ok) {
+        toast.success("🎯 精准命中！AI 已收到反馈，下次会更懂你。");
+        setIsFavorited(true); // 既然精准命中了，肯定是收藏了
+        router.refresh();
+      } else {
+        toast.error("反馈失败");
+      }
+    } catch (e) {
+      toast.error("网络错误");
+    }
+  };
+
   // 解析 keyPoints
   let points: string[] = [];
   try {
@@ -101,14 +120,25 @@ export function ArticleDetailSheet({ isOpen, onOpenChange, article }: ArticleDet
                   {formatDistanceToNow(new Date(article.publishedAt), { addSuffix: true, locale: zhCN })}
                 </span>
               </div>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-8 w-8 text-zinc-400 hover:text-amber-400 hover:bg-transparent"
-                onClick={handleFavorite}
-              >
-                <Star className={`h-5 w-5 ${isFavorited ? "fill-amber-400 text-amber-400" : ""}`} />
-              </Button>
+              <div className="flex items-center gap-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="h-8 gap-1.5 border-amber-200 text-amber-700 hover:bg-amber-50 hover:text-amber-800"
+                  onClick={handleExactMatch}
+                >
+                  <Target className="h-3.5 w-3.5" />
+                  <span className="text-xs">精准命中</span>
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-zinc-400 hover:text-amber-400 hover:bg-transparent"
+                  onClick={handleFavorite}
+                >
+                  <Star className={`h-5 w-5 ${isFavorited ? "fill-amber-400 text-amber-400" : ""}`} />
+                </Button>
+              </div>
             </div>
             
             <h2 className="text-2xl font-bold tracking-tight leading-tight text-foreground">
