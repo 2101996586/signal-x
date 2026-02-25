@@ -2,6 +2,8 @@
 
 Signal-X is an AI-powered content intelligence platform designed to filter noise and deliver high-signal information. It aggregates RSS feeds, scores content using LLMs (e.g., DeepSeek, OpenAI), and presents a curated feed of "must-read" articles.
 
+![Signal-X Demo](public/demo-preview.png)
+
 **Status**: 🛠️ Toolkit Edition (Pure & Clean)
 
 ## ✨ Key Features

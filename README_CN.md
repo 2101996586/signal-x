@@ -2,6 +2,8 @@
 
 Signal-X 是一个 AI 驱动的内容情报平台，旨在过滤噪音并提供高信噪比的信息。它聚合 RSS 源，使用大语言模型（如 DeepSeek、OpenAI）对内容进行评分，并展示精心筛选的“必读”文章。
 
+![Signal-X Demo](public/demo-preview.png)
+
 **当前状态**: 🛠️ 工具箱版 (纯净无预设)
 
 ## ✨ 核心特性
