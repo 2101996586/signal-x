@@ -13,10 +13,10 @@ const agent = proxyUrl ? new HttpsProxyAgent(proxyUrl) : undefined;
 const parser = new Parser({
   requestOptions: {
     agent,
-    timeout: 30000, // 30秒超时
+    timeout: 15000, // 15秒超时
     headers: {
       'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-      'Accept': 'application/rss+xml, application/xml, text/xml, */*',
+      'Accept': 'application/rss+xml, application/rdf+xml;q=0.8, application/atom+xml;q=0.6, application/xml;q=0.4, text/xml;q=0.4, text/html;q=0.2, */*;q=0.1',
     },
   },
 });
@@ -183,10 +183,20 @@ async function fetchSource(source: any) {
       data: { lastFetchedAt: new Date() },
     });
 
-  } catch (error) {
-    console.error(`❌ [Fetcher Error] Failed to fetch ${source.name}:`, error);
+  } catch (error: any) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const statusCode = error.response?.status || error.code || 'Unknown';
+
+    console.error(`\x1b[31m
+❌ [RSS Fetch Error]
+Source: ${source.name}
+URL:    ${feedUrl}
+Status: ${statusCode}
+Reason: ${errorMessage}
+\x1b[0m`);
+
     // 错误处理升级：即使出错也不影响后续流程，且不抛出异常
-    if (error instanceof Error && error.message.includes('ETIMEDOUT')) {
+    if (errorMessage.includes('ETIMEDOUT')) {
       console.log('Tip: Check your network connection or configure HTTPS_PROXY in .env');
     }
   }

@@ -1,115 +1,59 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient } from '@prisma/client'
 
-const prisma = new PrismaClient();
+const prisma = new PrismaClient()
+
+const sources = [
+  { name: 'Simon Willison', url: 'https://simonwillison.net/atom/entries/', type: 'AI_LLM' },
+  { name: 'Hugging Face', url: 'https://huggingface.co/blog/feed.xml', type: 'AI_LLM' },
+  { name: "Lenny's Newsletter", url: 'https://www.lennysnewsletter.com/feed', type: 'PRODUCT_GROWTH' },
+  { name: 'CoinDesk', url: 'https://www.coindesk.com/arc/outboundfeeds/rss/', type: 'CRYPTO_FINANCE' },
+  { name: 'Bankless', url: 'https://www.bankless.com/feed', type: 'CRYPTO_FINANCE' },
+  { name: 'Seth Godin', url: 'https://seths.blog/feed/', type: 'MARKETING_BIZ' },
+  { name: 'International Psychoanalysis', url: 'https://internationalpsychoanalysis.net/feed/', type: 'PSYCHOLOGY' },
+  { name: 'Beck Institute', url: 'https://beckinstitute.org/feed/', type: 'PSYCHOLOGY' },
+  { name: 'Psychology Today', url: 'https://www.psychologytoday.com/intl/front/feed', type: 'PSYCHOLOGY' },
+  { name: 'Farnam Street', url: 'https://fs.blog/feed/', type: 'THINKING_LEARNING' },
+  { name: '80.lv', url: 'https://80.lv/rss', type: 'GAME_ART' },
+  { name: 'PetaPixel', url: 'https://petapixel.com/feed/', type: 'PHOTOGRAPHY' },
+  { name: 'Hacker News', url: 'https://hnrss.org/front', type: 'TECH_NEWS' },
+  { name: 'GitHub Trending', url: 'https://mshibanami.github.io/GitHubTrendingRSS/daily/all.xml', type: 'DEV_TRENDS' },
+  { name: 'Dev.to', url: 'https://dev.to/feed', type: 'DEV_COMMUNITY' },
+  { name: 'Lobsters', url: 'https://lobste.rs/rss', type: 'TECH_NEWS' },
+]
 
 async function main() {
-  console.log('Seeding database...');
+  console.log('Start seeding...')
 
-  // 1. 创建 RSS 源
-  const sources = [
-    { name: 'Hacker News', type: 'HACKER_NEWS', url: 'https://news.ycombinator.com/rss', baseScore: 90 },
-    { name: 'GitHub Trending', type: 'GITHUB', url: 'https://github.com/trending', baseScore: 85 },
-    { name: 'Dev.to', type: 'DEV_TO', url: 'https://dev.to/feed', baseScore: 80 },
-  ];
+  // 1. Clean up existing data
+  console.log('Cleaning up existing RssSource data...')
+  await prisma.rssSource.deleteMany({})
+  console.log('Cleaned up.')
 
-  for (const s of sources) {
+  // 2. Insert data one by one
+  console.log('Inserting 16 sources...')
+  
+  for (const source of sources) {
     await prisma.rssSource.create({
-      data: s,
-    });
+      data: {
+        name: source.name,
+        url: source.url,
+        type: source.type,
+        isActive: true,
+        fetchInterval: 60,
+      }
+    })
+    console.log(`Created source: ${source.name}`)
   }
 
-  // 2. 获取源 ID
-  const hn = await prisma.rssSource.findFirst({ where: { type: 'HACKER_NEWS' } });
-  const gh = await prisma.rssSource.findFirst({ where: { type: 'GITHUB' } });
-
-  if (!hn || !gh) return;
-
-  // 3. 创建示例文章与评分
-  const articles = [
-    {
-      sourceId: hn.id,
-      title: "Show HN: Signal-X - An AI-powered news aggregator for solo hackers",
-      url: "https://github.com/signal-x/core",
-      summary: "I built a local-first news aggregator that uses DeepSeek to score articles based on quality and credibility. It runs on SQLite and helps me filter noise.",
-      publishedAt: new Date(),
-      signals: {
-        create: {
-          contentQuality: 95,
-          sourceCredibility: 90,
-          freshness: 100,
-          totalScore: 95.0,
-          aiAnalysis: "Highly relevant tool for the target audience. Strong technical depth and practical utility.",
-          keyPoints: JSON.stringify(["Local-first", "AI Scoring", "SQLite"]),
-        }
-      }
-    },
-    {
-      sourceId: gh.id,
-      title: "deepseek-ai/DeepSeek-V3",
-      url: "https://github.com/deepseek-ai/DeepSeek-V3",
-      summary: "Open source mixture-of-experts language model with 671B parameters.",
-      publishedAt: new Date(Date.now() - 3600000), // 1 hour ago
-      signals: {
-        create: {
-          contentQuality: 98,
-          sourceCredibility: 95,
-          freshness: 90,
-          totalScore: 94.5,
-          aiAnalysis: "Groundbreaking open source model release. High impact on the AI community.",
-          keyPoints: JSON.stringify(["LLM", "Open Source", "MoE"]),
-        }
-      }
-    },
-    {
-      sourceId: hn.id,
-      title: "PostgreSQL is all you need",
-      url: "https://example.com/pg-is-all-you-need",
-      summary: "A deep dive into why modern PostgreSQL features replace Redis, Kafka, and Vector DBs for 99% of use cases.",
-      publishedAt: new Date(Date.now() - 7200000),
-      signals: {
-        create: {
-          contentQuality: 88,
-          sourceCredibility: 85,
-          freshness: 70,
-          totalScore: 82.5,
-          aiAnalysis: "Solid technical argument backed by benchmarks. slightly controversial but well-reasoned.",
-          keyPoints: JSON.stringify(["Database", "Architecture", "Simplification"]),
-        }
-      }
-    },
-    {
-      sourceId: gh.id,
-      title: "facebook/react",
-      url: "https://github.com/facebook/react",
-      summary: "A declarative, efficient, and flexible JavaScript library for building user interfaces.",
-      publishedAt: new Date(Date.now() - 86400000), // 1 day ago
-      signals: {
-        create: {
-          contentQuality: 90,
-          sourceCredibility: 100,
-          freshness: 40,
-          totalScore: 75.0,
-          aiAnalysis: "Standard library update. High credibility but low freshness factor.",
-          keyPoints: JSON.stringify(["UI", "Frontend", "Legacy"]),
-        }
-      }
-    }
-  ];
-
-  for (const a of articles) {
-    await prisma.article.create({
-      data: a,
-    });
-  }
-
-  console.log('Seeding completed.');
+  console.log('Seeding finished.')
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
+  .then(async () => {
+    await prisma.$disconnect()
   })
-  .finally(async () => {
-    await prisma.$disconnect();
-  });
+  .catch(async (e) => {
+    console.error(e)
+    await prisma.$disconnect()
+    process.exit(1)
+  })

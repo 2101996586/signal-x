@@ -17,10 +17,34 @@ async function getArticles(sourceType?: string) {
       where = {
         favorites: { some: {} }
       };
-    } else if (sourceType === 'T0_AI_PRODUCT') {
-      // 极客与 AI: 包含原 T0 (AI_PRODUCT) 和 MVP 老源 (HACKER_NEWS, GITHUB, DEV_TO, LOBSTERS)
-      // 但现在我们已经把所有源都统一标记为了 T0_AI_PRODUCT，所以直接查即可
-      where = { source: { type: 'T0_AI_PRODUCT' } };
+    } else if (sourceType === 'GEEK_AI') {
+      // 极客与 AI
+      where = {
+        source: {
+          type: { in: ['AI_LLM', 'TECH_NEWS', 'DEV_TRENDS', 'DEV_COMMUNITY'] }
+        }
+      };
+    } else if (sourceType === 'MONEY_BIZ') {
+      // 搞钱与商业
+      where = {
+        source: {
+          type: { in: ['PRODUCT_GROWTH', 'CRYPTO_FINANCE', 'MARKETING_BIZ'] }
+        }
+      };
+    } else if (sourceType === 'PSYCHOLOGY') {
+      // 深度心理学
+      where = {
+        source: {
+          type: { in: ['PSYCHOLOGY', 'THINKING_LEARNING'] }
+        }
+      };
+    } else if (sourceType === 'CREATIVE') {
+      // 视觉神作
+      where = {
+        source: {
+          type: { in: ['GAME_ART', 'PHOTOGRAPHY'] }
+        }
+      };
     } else {
       where = { source: { type: sourceType } };
     }
@@ -38,17 +62,17 @@ async function getArticles(sourceType?: string) {
         totalScore: 'desc',
       },
     },
-    take: 50,
+    take: 100, // Phase 3 Upgrade: Limit 100
   });
 }
 
 // Phase 2 全新分类体系
 const TAB_LABELS: Record<string, string> = {
   ALL: '全部情报',
-  T0_AI_PRODUCT: '🤖 极客与 AI',
-  T1_MONEY_BIZ: '💰 搞钱与商业',
-  T2_PSYCHOLOGY: '🧠 深度心理学',
-  T3_CREATIVE: '🎨 视觉神作 (92+)',
+  GEEK_AI: '🤖 极客与 AI',
+  MONEY_BIZ: '💰 搞钱与商业',
+  PSYCHOLOGY: '🧠 深度心理学',
+  CREATIVE: '🎨 视觉神作 (92+)',
   MY_FAVORITES: '我的收藏',
 };
 
@@ -120,7 +144,7 @@ export default async function HomePage({
             <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
               {articles.length === 0 ? (
                 <div className="col-span-full py-32 text-center">
-                  {currentSource === 'T3_CREATIVE' ? (
+                  {currentSource === 'CREATIVE' ? (
                     <div className="space-y-4 max-w-md mx-auto">
                       <div className="mx-auto h-12 w-12 rounded-full bg-zinc-100 flex items-center justify-center">
                         <Sparkles className="h-6 w-6 text-zinc-400" />
