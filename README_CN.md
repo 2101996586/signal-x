@@ -1,89 +1,92 @@
-# Signal-X (Solo Edition) 🚀
+# Signal-X 🚀
 
-> **AI 驱动的极客资讯聚合器，专为独立开发者打造。**  
-> 拒绝噪音，只看信号。
+Signal-X 是一个 AI 驱动的内容情报平台，旨在过滤噪音并提供高信噪比的信息。它聚合 RSS 源，使用大语言模型（如 DeepSeek、OpenAI）对内容进行评分，并展示精心筛选的“必读”文章。
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Next.js](https://img.shields.io/badge/Next.js-15-black)
-![DeepSeek](https://img.shields.io/badge/AI-DeepSeek-blueviolet)
+**当前状态**: 🛠️ 工具箱版 (纯净无预设)
 
-Signal-X 是一个运行在你本地的、完全私有的技术情报中心。它自动从 Hacker News、GitHub Trending 等源抓取内容，利用 **DeepSeek** 大模型进行“毒舌”点评和打分，帮你过滤掉 90% 的低质量水文，只保留真正的技术干货。
+## ✨ 核心特性
 
-## ✨ 核心亮点
+*   **RSS 聚合**: 订阅任何 RSS/Atom 源。
+*   **AI 评分**: 基于质量、可信度和新鲜度自动分析并评分文章。
+*   **噪音过滤**: 默认仅展示评分 >= 80 的文章。
+*   **自动摘要**: 为每篇文章生成简洁的摘要和关键要点。
+*   **极简 UI**: 无干扰的阅读体验。
 
-*   **🤖 毒舌 AI 点评**：DeepSeek 化身犀利极客，拒绝废话，一针见血地指出项目优缺点。
-*   **📉 智能降噪**：基于内容质量、信源可信度、时效性三维打分，低分内容自动沉底。
-*   **⚡️ 极简高知 UI**：苹果风设计，侧边抽屉式阅读体验，无广告，无干扰。
-*   **🔄 自动补抓**：内置智能调度，超过 8 小时未访问自动后台补抓，不错过任何情报。
-*   **🔒 本地优先**：数据存储在本地 SQLite，隐私绝对安全，无需服务器。
+## ⚠️ 法律声明与免责条款
 
-## 🛠️ 技术栈
+1.  **内容来源**：本项目仅提供 RSS 聚合工具框架，**不预设、不提供任何第三方内容**。所有内容均由用户自行配置的 RSS 源提供。
+2.  **版权合规**：用户需确保所订阅的 RSS 源允许个人使用或已获得合法授权。本项目不对用户抓取的内容承担任何版权责任。
+3.  **AI 处理**：文章摘要、评分由用户自行配置的大语言模型（LLM）生成，**本项目不对 AI 生成内容的准确性、合法性负责**。
+4.  **使用限制**：禁止将本工具用于大规模商业爬取、绕过付费墙或侵犯他人知识产权的行为。
 
-*   **框架**: Next.js 15 (App Router)
-*   **AI**: DeepSeek V3 / R1 (via OpenAI SDK)
-*   **数据库**: SQLite + Prisma ORM
-*   **UI**: Tailwind CSS + Shadcn UI + Framer Motion
-*   **工具**: RSS Parser + Node-Cron
+**使用本工具即表示您同意自行承担所有因抓取、处理内容而产生的法律责任。**
+
+## 🔒 隐私说明
+
+*   **数据存储**：所有 RSS 内容、用户阅读记录仅存储在**用户本地数据库**（SQLite/PostgreSQL）中，**不上传至任何第三方服务器**。
+*   **API 传输**：文章内容仅在进行 AI 摘要和评分时，发送至用户自行配置的大模型服务商（如 DeepSeek/OpenAI）。请参阅相应服务商的隐私政策。
 
 ## 🚀 快速开始
 
-### 1. 克隆项目
+### 前置要求
 
-```bash
-git clone https://github.com/your-username/signal-x.git
-cd signal-x
-```
+*   Node.js 18+
+*   SQLite (默认) 或 PostgreSQL
+*   一个 LLM API Key (兼容 DeepSeek 或 OpenAI)
 
-### 2. 安装依赖
+### 安装步骤
 
-```bash
-npm install
-```
+1.  **克隆仓库**
+    ```bash
+    git clone https://github.com/your-username/signal-x.git
+    cd signal-x
+    ```
 
-### 3. 配置环境变量
+2.  **安装依赖**
+    ```bash
+    npm install
+    # 或
+    yarn install
+    # 或
+    pnpm install
+    ```
 
-复制 `.env.example` 为 `.env`：
+3.  **配置环境变量**
+    复制 `.env.example` 为 `.env` 并填写你的信息：
+    ```bash
+    cp .env.example .env
+    ```
+    *   `DATABASE_URL`: 你的数据库连接字符串（默认使用本地 SQLite 文件 `file:./dev.db`）。
+    *   `DEEPSEEK_API_KEY`: 你的 AI 模型 API Key。
+    *   `DEEPSEEK_BASE_URL`: API 基础 URL (默认为 https://api.deepseek.com/v1)。
 
-```bash
-cp .env.example .env
-```
+4.  **数据库设置**
+    ```bash
+    npx prisma migrate dev
+    npx prisma db seed
+    ```
 
-填入你的 DeepSeek API Key：
+5.  **运行开发服务器**
+    ```bash
+    npm run dev
+    ```
+    在浏览器中打开 [http://localhost:3000](http://localhost:3000)。
 
-```env
-DATABASE_URL="file:./dev.db"
-DEEPSEEK_API_KEY="sk-your-api-key-here"
-DEEPSEEK_BASE_URL="https://api.deepseek.com/v1"
-# 如果你需要代理才能访问 GitHub/HackerNews
-HTTPS_PROXY="http://127.0.0.1:7890"
-```
+## ⚙️ 个性化定制
 
-### 4. 初始化数据库
+### 添加 RSS 源
+修改 `prisma/seed.ts` 添加你的初始 RSS 源，或使用 API 动态管理源。
 
-```bash
-npx prisma migrate dev --name init
-npx prisma db seed
-```
+### 修改分类
+`src/app/page.tsx` 中的分类仅为示例。你可以自定义 `TAB_LABELS` 和 `getArticles` 逻辑以适应你的特定领域（例如：金融、编程、艺术）。
 
-### 5. 启动服务
-
-```bash
-npm run dev
-```
-
-访问 [http://localhost:3000](http://localhost:3000) 即可体验。
-
-## 📖 使用指南
-
-1.  **首次使用**：点击右上角的 **“抓取情报”** 按钮，系统会开始第一次全量抓取。
-2.  **阅读**：点击文章卡片，侧边栏会滑出 AI 生成的 **中文深度摘要** 和 **核心亮点**。
-3.  **收藏**：点击卡片右上角的星标 ⭐️，文章会自动归档到 **“我的收藏”** Tab。
-4.  **自动更新**：你不需要一直开着后台。每次打开页面，系统会自动检查上次更新时间，如果太久没更新，会自动触发后台抓取。
+### 调整 AI 提示词
+评分逻辑位于 `src/lib/ai.ts`。你可以微调 `SCORING_PROMPT` 来改变 AI 评估内容的方式。
 
 ## 🤝 贡献
 
-欢迎提交 PR！如果你有更好的 Prompt 调教技巧，或者想添加新的数据源，请随时 Fork。
+欢迎提交 Pull Request！
 
 ## 📄 许可证
 
-MIT License.
+本项目基于 MIT 许可证开源 - 详情请参阅 [LICENSE](LICENSE) 文件。

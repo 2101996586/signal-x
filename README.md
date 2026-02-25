@@ -1,111 +1,78 @@
-# Signal-X (Phase 3)
+# Signal-X 🚀
 
-**AI 驱动的跨界情报中心，专为超级产品经理打造。**
+Signal-X is an AI-powered content intelligence platform designed to filter noise and deliver high-signal information. It aggregates RSS feeds, scores content using LLMs (e.g., DeepSeek, OpenAI), and presents a curated feed of "must-read" articles.
 
-Signal-X 是一个智能 RSS 聚合与分析引擎，它不仅仅是抓取信息，更致力于使用 AI（DeepSeek/LLM）对海量信息进行**严苛的质量评分、降噪和深度分析**，最终只呈现真正具有高信号价值的内容。
+**Status**: 🛠️ Toolkit Edition (Pure & Clean)
 
-## 🔥 Phase 3 核心特性
+## ✨ Key Features
 
-*   **🛡️ 严苛评分模式 (Strict Scoring Mode)**
-    *   **基准分 60 分**（拒绝通货膨胀）。
-    *   **一票否决**：SEO 水文、公关通稿、链接聚合直接打入低分冷宫。
-    *   **神作门槛**：90+ 分仅保留给教科书级的干货（逆向工程、深度推导、内幕信息）。
-    *   **AI 人设**：刻薄、挑剔、极难取悦的高级技术编辑。
+*   **RSS Aggregation**: Subscribe to any RSS/Atom feed.
+*   **AI Scoring**: Automatically analyzes and scores articles based on quality, credibility, and freshness.
+*   **Noise Filtering**: By default, only articles with a score >= 80 are shown.
+*   **Auto-Summarization**: Generates concise summaries and key takeaways for every article.
+*   **Clean UI**: A distraction-free reading experience.
 
-*   **⚡ 智能抓取与反爬 (Smart Fetcher)**
-    *   **顶级伪装**：注入真实浏览器 User-Agent，规避 WAF 拦截。
-    *   **智能超时**：15秒快速超时，防止队列阻塞。
-    *   **显眼报错**：终端红色高亮显示抓取失败详情。
+## 🚀 Getting Started
 
-*   **👁️ 纯净前端 (Noise-Free UI)**
-    *   **80分闸门**：前端强制过滤，**只展示 Total Score >= 80 的文章**。
-    *   **每日精华 (Daily Essence)**：首页置顶展示当日分数 Top 10 的神作，金边流光特效加持。
-    *   **全新分类体系**：
-        *   🤖 **极客与 AI (GEEK_AI)**: AI, Tech News, Dev Trends
-        *   💰 **搞钱与商业 (MONEY_BIZ)**: Product, Crypto, Marketing
-        *   🧠 **深度心理学 (PSYCHOLOGY)**: Psychology, Thinking
-        *   🎨 **视觉神作 (CREATIVE)**: Game Art, Photography
+### Prerequisites
 
-## 🛠️ 技术栈
+*   Node.js 18+
+*   PostgreSQL (or a compatible SQL database)
+*   An LLM API Key (DeepSeek or OpenAI compatible)
 
-*   **Framework**: Next.js 15 (App Router)
-*   **Database**: SQLite (Local)
-*   **ORM**: Prisma
-*   **AI**: OpenAI SDK compatible (DeepSeek V3/R1)
-*   **UI**: Tailwind CSS, Shadcn/ui
+### Installation
 
-## 🚀 快速开始
+1.  **Clone the repository**
+    ```bash
+    git clone https://github.com/your-username/signal-x.git
+    cd signal-x
+    ```
 
-### 1. 环境准备
-确保已安装 Node.js (v18+) 和 Git。
+2.  **Install dependencies**
+    ```bash
+    npm install
+    # or
+    yarn install
+    # or
+    pnpm install
+    ```
 
-### 2. 安装依赖
-```bash
-npm install
-# 或者
-pnpm install
-```
+3.  **Configure Environment Variables**
+    Copy `.env.example` to `.env` and fill in your details:
+    ```bash
+    cp .env.example .env
+    ```
+    *   `DATABASE_URL`: Your PostgreSQL connection string.
+    *   `DEEPSEEK_API_KEY`: Your AI model API key.
+    *   `DEEPSEEK_BASE_URL`: API Base URL (default: https://api.deepseek.com/v1).
 
-### 3. 配置环境变量
-复制 `.env.example` 到 `.env` 并填入你的 API Key：
-```env
-DATABASE_URL="file:./dev.db"
-DEEPSEEK_API_KEY="sk-..."
-DEEPSEEK_BASE_URL="https://api.deepseek.com/v1"
-HTTPS_PROXY="http://127.0.0.1:7890" # 可选，用于抓取被墙的源
-```
+4.  **Database Setup**
+    ```bash
+    npx prisma migrate dev
+    npx prisma db seed
+    ```
 
-### 4. 数据库初始化
-```bash
-# 生成 Prisma Client
-npx prisma generate
+5.  **Run the Development Server**
+    ```bash
+    npm run dev
+    ```
+    Open [http://localhost:3000](http://localhost:3000) with your browser.
 
-# 迁移数据库结构
-npx prisma migrate dev
+## ⚙️ Customization
 
-# 种子数据填充 (16 个顶级信源)
-npx tsx prisma/seed.ts
-```
+### Adding RSS Sources
+Modify `prisma/seed.ts` to add your initial RSS feeds, or use the API to manage sources dynamically.
 
-### 5. 启动开发服务器
-```bash
-npm run dev
-```
-访问 `http://localhost:3000` 即可看到 Signal-X 界面。
+### Modifying Categories
+The categories in `src/app/page.tsx` are examples. You can customize the `TAB_LABELS` and `getArticles` logic to fit your specific domain (e.g., Finance, Coding, Art).
 
-## 🤖 常用指令
+### Adjusting AI Prompts
+The scoring logic is located in `src/lib/ai.ts`. You can tweak the `SCORING_PROMPT` to change how the AI evaluates content.
 
-### 抓取并打分 (核心)
-```bash
-# 运行一次完整的抓取循环
-npx tsx scripts/fetch.ts
-```
+## 🤝 Contributing
 
-### 重置分数 (慎用)
-```bash
-# 清空所有文章，强制重新抓取和打分
-npx tsx scripts/reset-scores.ts
-```
+Contributions are welcome! Please feel free to submit a Pull Request.
 
-### 数据库管理
-```bash
-# 打开 Prisma Studio 可视化管理数据
-npx prisma studio
-```
+## 📄 License
 
-## 📚 顶级信源列表 (精选 16)
-
-| Name | Type | Description |
-| :--- | :--- | :--- |
-| **Simon Willison** | AI_LLM | AI Engineering Patterns |
-| **Hugging Face** | AI_LLM | Open Source AI Models |
-| **Lenny's Newsletter** | PRODUCT_GROWTH | Product Management Bible |
-| **Stratechery** | MARKETING_BIZ | Tech Strategy Analysis |
-| **Wait But Why** | THINKING_LEARNING | Deep Dive into Everything |
-| **Game Developer** | GAME_ART | Hardcore Game Dev |
-| **International Psychoanalysis** | PSYCHOLOGY | Deep Human Psyche |
-| ...以及更多 | | |
-
----
-
-**Signal-X: Signal over Noise.**
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

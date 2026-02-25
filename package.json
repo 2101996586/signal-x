@@ -1,7 +1,10 @@
 {
-  "name": "signal-x-app",
-  "version": "0.1.0",
-  "private": true,
+  "name": "signal-x",
+  "version": "1.0.0",
+  "description": "AI-powered RSS aggregator and intelligence platform.",
+  "license": "MIT",
+  "author": "Signal-X Contributors",
+  "private": false,
   "scripts": {
     "dev": "next dev",
     "build": "next build",

@@ -17,43 +17,31 @@ async function getArticles(sourceType?: string) {
       where = {
         favorites: { some: {} }
       };
-    } else if (sourceType === 'GEEK_AI') {
-      // 极客与 AI
+    } else if (sourceType === 'TECH_NEWS') {
+      // 示例分类：技术动态
       where = {
         source: {
-          type: { in: ['AI_LLM', 'TECH_NEWS', 'DEV_TRENDS', 'DEV_COMMUNITY'] }
+          type: { in: ['TECH_NEWS', 'AI_LLM', 'DEV_TRENDS', 'DEV_COMMUNITY'] }
         },
         signals: {
           totalScore: { gte: 80 }
         }
       };
-    } else if (sourceType === 'MONEY_BIZ') {
-      // 搞钱与商业
+    } else if (sourceType === 'PRODUCT_DESIGN') {
+      // 示例分类：产品与设计
       where = {
         source: {
-          type: { in: ['PRODUCT_GROWTH', 'CRYPTO_FINANCE', 'MARKETING_BIZ'] }
+          type: { in: ['PRODUCT_GROWTH', 'GAME_ART', 'PHOTOGRAPHY'] }
         },
         signals: {
           totalScore: { gte: 80 }
         }
       };
-    } else if (sourceType === 'PSYCHOLOGY') {
-      // 深度心理学
+    } else if (sourceType === 'BUSINESS') {
+      // 示例分类：商业与思维
       where = {
         source: {
-          type: { in: ['PSYCHOLOGY', 'THINKING_LEARNING'] }
-        },
-        signals: {
-          totalScore: { gte: 80 }
-        }
-      };
-    } else if (sourceType === 'CREATIVE') {
-      // 视觉神作 (这里原本是 92+，但为了统一逻辑，也设为 80+，或者保持 92+ 的特殊性？)
-      // 用户指令是 "低于 80 分的文章，只能留在数据库里...绝对不许出现在前端列表中"
-      // 所以所有分类统一 80+
-      where = {
-        source: {
-          type: { in: ['GAME_ART', 'PHOTOGRAPHY'] }
+          type: { in: ['CRYPTO_FINANCE', 'MARKETING_BIZ', 'PSYCHOLOGY', 'THINKING_LEARNING'] }
         },
         signals: {
           totalScore: { gte: 80 }
@@ -95,10 +83,9 @@ async function getArticles(sourceType?: string) {
 // Phase 2 全新分类体系
 const TAB_LABELS: Record<string, string> = {
   ALL: '全部情报',
-  GEEK_AI: '🤖 极客与 AI',
-  MONEY_BIZ: '💰 搞钱与商业',
-  PSYCHOLOGY: '🧠 深度心理学',
-  CREATIVE: '🎨 视觉神作 (92+)',
+  TECH_NEWS: '🤖 技术动态',
+  PRODUCT_DESIGN: '🎨 产品与设计',
+  BUSINESS: '💰 商业与思维',
   MY_FAVORITES: '我的收藏',
 };
 
@@ -224,27 +211,14 @@ export default async function HomePage({
             <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
               {articles.length === 0 ? (
                 <div className="col-span-full py-32 text-center">
-                  {currentSource === 'CREATIVE' ? (
-                    <div className="space-y-4 max-w-md mx-auto">
-                      <div className="mx-auto h-12 w-12 rounded-full bg-zinc-100 flex items-center justify-center">
-                        <Sparkles className="h-6 w-6 text-zinc-400" />
-                      </div>
-                      <h3 className="text-lg font-medium text-foreground">AI 正在全网蹲守神作</h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        宁缺毋滥。只有评分超过 92 分的视觉创意内容才有资格出现在这里。<br/>
-                        请耐心等待，或者先去看看别的分类。
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="text-muted-foreground">
-                      <p>暂无信号。</p>
-                      <p className="text-sm mt-2">
+                    <div className="text-muted-foreground py-12">
+                      <p className="text-lg font-medium mb-2">系统纯净初始化完成</p>
+                      <p className="text-sm">
                         {currentSource === 'MY_FAVORITES' 
                           ? '点击星星图标即可收藏。'
-                          : '请尝试点击右上角“抓取情报”按钮。'}
+                          : '请配置您的专属 RSS 链接并填写 API Key 后开始抓取。'}
                       </p>
                     </div>
-                  )}
                 </div>
               ) : (
                 articles.map((article, index) => (

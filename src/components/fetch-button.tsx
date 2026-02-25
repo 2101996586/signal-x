@@ -81,20 +81,10 @@ export function FetchButton({ lastFetchedAt }: FetchButtonProps) {
     }
   };
 
-  // 自动补抓逻辑 (8小时)
+  // 自动补抓逻辑已移除
   useEffect(() => {
-    if (!lastFetchedAt) return;
-    
-    const now = new Date().getTime();
-    const last = new Date(lastFetchedAt).getTime();
-    const diff = now - last;
-    const EIGHT_HOURS = 8 * 60 * 60 * 1000;
-
-    if (diff > EIGHT_HOURS) {
-      console.log("[AutoFetch] Last fetch was > 8h ago, triggering fetch...");
-      handleFetch(true);
-    }
-  }, [lastFetchedAt]);
+    // Manually triggered only
+  }, []);
 
   if (isLoading) {
     return (

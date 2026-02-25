@@ -76,12 +76,7 @@ async function scoreArticle(title: string, content: string, sourceName: string):
 async function fetchSource(source: any) {
   console.log(`\n[Fetcher] Starting fetch for source: ${source.name} (${source.url})`);
   
-  // 修正 GitHub Trending URL (临时修正，如果数据库里是错的话)
   let feedUrl = source.url;
-  if (source.url === 'https://github.com/trending') {
-    console.log('[Fetcher] Auto-correcting GitHub Trending URL to GitHub Blog Feed');
-    feedUrl = 'https://github.blog/feed/';
-  }
 
   let newCount = 0;
 

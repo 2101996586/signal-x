@@ -9,13 +9,20 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Missing articleId' }, { status: 400 });
     }
 
+    // 1. Auth Bypass (Local Mode Only)
+    // This is a simple auth bypass logic designed for the local single-user version.
+    // In a formal multi-user production environment, please be sure to replace this with real Session/Token verification.
     const userId = "solo-user";
 
-    // 1. Auth Bypass
     let user = await prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
+      // Automatically initialize default user
       user = await prisma.user.create({
-        data: { id: userId, email: "solo@signal-x.local", name: "Solo Hacker" },
+        data: { 
+          id: userId, 
+          email: "admin@localhost", // Use generic placeholder email
+          name: "Admin User" 
+        },
       });
     }
 
