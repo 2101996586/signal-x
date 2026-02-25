@@ -73,26 +73,14 @@ async function scoreArticle(title: string, content: string, sourceName: string):
   }
 }
 
-const isInternalIP = (url: string) => {
-  try {
-    const hostname = new URL(url).hostname;
-    // 简单正则匹配内网 IP (127.x, 10.x, 172.16-31.x, 192.168.x, 0.0.0.0, localhost)
-    const internalRanges = /^(127\.|10\.|172\.(1[6-9]|2[0-9]|3[01])\.|192\.168\.|0\.0\.0\.0|localhost)/;
-    return internalRanges.test(hostname);
-  } catch {
-    return false; // URL 解析失败，视为非内网（后续请求会失败）
-  }
-};
-
 async function fetchSource(source: any) {
   console.log(`\n[Fetcher] Starting fetch for source: ${source.name} (${source.url})`);
   
+  // 修正 GitHub Trending URL (临时修正，如果数据库里是错的话)
   let feedUrl = source.url;
-
-  // SSRF 防护
-  if (isInternalIP(feedUrl)) {
-    console.error(`🛑 [Security] Blocked internal IP access: ${feedUrl}`);
-    return 0;
+  if (source.url === 'https://github.com/trending') {
+    console.log('[Fetcher] Auto-correcting GitHub Trending URL to GitHub Blog Feed');
+    feedUrl = 'https://github.blog/feed/';
   }
 
   let newCount = 0;
