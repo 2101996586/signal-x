@@ -22,6 +22,9 @@ async function getArticles(sourceType?: string) {
       where = {
         source: {
           type: { in: ['AI_LLM', 'TECH_NEWS', 'DEV_TRENDS', 'DEV_COMMUNITY'] }
+        },
+        signals: {
+          totalScore: { gte: 80 }
         }
       };
     } else if (sourceType === 'MONEY_BIZ') {
@@ -29,6 +32,9 @@ async function getArticles(sourceType?: string) {
       where = {
         source: {
           type: { in: ['PRODUCT_GROWTH', 'CRYPTO_FINANCE', 'MARKETING_BIZ'] }
+        },
+        signals: {
+          totalScore: { gte: 80 }
         }
       };
     } else if (sourceType === 'PSYCHOLOGY') {
@@ -36,18 +42,38 @@ async function getArticles(sourceType?: string) {
       where = {
         source: {
           type: { in: ['PSYCHOLOGY', 'THINKING_LEARNING'] }
+        },
+        signals: {
+          totalScore: { gte: 80 }
         }
       };
     } else if (sourceType === 'CREATIVE') {
-      // 视觉神作
+      // 视觉神作 (这里原本是 92+，但为了统一逻辑，也设为 80+，或者保持 92+ 的特殊性？)
+      // 用户指令是 "低于 80 分的文章，只能留在数据库里...绝对不许出现在前端列表中"
+      // 所以所有分类统一 80+
       where = {
         source: {
           type: { in: ['GAME_ART', 'PHOTOGRAPHY'] }
+        },
+        signals: {
+          totalScore: { gte: 80 }
         }
       };
     } else {
-      where = { source: { type: sourceType } };
+      where = { 
+        source: { type: sourceType },
+        signals: {
+          totalScore: { gte: 80 }
+        }
+      };
     }
+  } else {
+    // ALL - 全部情报 (也要过滤 80+)
+    where = {
+      signals: {
+        totalScore: { gte: 80 }
+      }
+    };
   }
   
   return prisma.article.findMany({
@@ -89,6 +115,35 @@ export default async function HomePage({
   
   const articles = await getArticles(currentSource);
 
+  // 3. 获取每日精华 (Daily Essence) - 跨分类，只看分数 Top 10 (必须 >= 80分)
+  // 获取今天的开始时间
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  
+  const dailyEssence = await prisma.article.findMany({
+    where: {
+      publishedAt: {
+        gte: today, // 只看今天的
+      },
+      signals: {
+        totalScore: {
+          gte: 80, // 每日精华只展示 80 分以上的
+        },
+      },
+    },
+    include: {
+      source: true,
+      signals: true,
+      favorites: true,
+    },
+    orderBy: {
+      signals: {
+        totalScore: 'desc', // 分数倒序
+      },
+    },
+    take: 10, // 只取前 10
+  });
+
   // 获取最后更新时间
   const lastUpdate = await prisma.rssSource.findFirst({
     orderBy: { lastFetchedAt: 'desc' },
@@ -107,7 +162,7 @@ export default async function HomePage({
             <p className="max-w-xl text-lg text-muted-foreground leading-relaxed">
               AI 驱动的跨界情报中心，专为超级产品经理打造。
               <span className="block mt-2 text-sm font-mono text-zinc-400 bg-zinc-100/50 inline-block px-2 py-1 rounded">
-                拒绝噪音，只看信号 (Quality &gt; 92 for Creative)
+                拒绝噪音，只看信号 (Score &gt;= 80)
               </span>
             </p>
           </div>
@@ -115,6 +170,31 @@ export default async function HomePage({
             <FetchButton lastFetchedAt={lastUpdate?.lastFetchedAt} />
           </div>
         </div>
+
+        {/* 🏆 每日精华 (Daily Essence) */}
+        {dailyEssence.length > 0 && (
+          <div className="mb-12">
+            <div className="flex items-center gap-2 mb-6">
+              <span className="text-2xl">🏆</span>
+              <h2 className="text-2xl font-bold tracking-tight text-foreground">每日精华</h2>
+              <span className="text-sm text-muted-foreground ml-2 font-mono">
+                Top 10 High-Signal Articles
+              </span>
+            </div>
+            
+            <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2">
+              {dailyEssence.map((article, index) => (
+                <div key={article.id} className="relative group">
+                  {/* 金边特效 */}
+                  <div className="absolute -inset-0.5 bg-gradient-to-r from-amber-400 to-yellow-600 rounded-xl opacity-30 group-hover:opacity-100 transition duration-500 blur-sm"></div>
+                  <div className="relative">
+                    <ArticleCard article={article} index={index} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* 标签页 */}
         <Tabs value={currentSource} className="w-full">
